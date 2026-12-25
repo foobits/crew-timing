@@ -8,7 +8,7 @@
 | E2E | Playwright | `e2e/*.spec.ts` | 16 |
 | Fixture contract | Playwright | `e2e/fixture.spec.ts` | 1 scenario |
 
-CI runs **`npm run test:coverage`** then **`npm run test:e2e`** before every deploy.
+Pull request CI and the `main` deploy workflow both run **`npm run test:coverage`**, then **`npm run test:e2e`**, then **`npm run build`**.
 
 ## Unit tests
 

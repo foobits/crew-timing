@@ -4,11 +4,11 @@
 
 | Layer | Choice |
 |-------|--------|
-| Language | **TypeScript** (~5.9), `"module": ESNext`, strict typing |
-| Runtime | **Node.js 22.12+** (CI and `package.json` `engines`; matches Vite 7) |
-| Build | **Vite** 7 |
+| Language | **TypeScript** (~7.0), `"module": ESNext`, strict typing |
+| Runtime | **Node.js 22.12+** (CI and `package.json` `engines`; matches Vite 8) |
+| Build | **Vite** 8 |
 | UI | **Vanilla DOM** — no React/Vue/Svelte |
-| Unit tests | **Vitest** 4 + **happy-dom** |
+| Unit tests | **Vitest** 5 + **happy-dom** |
 | E2E | **Playwright** (Desktop Chrome + iPhone 13 WebKit) |
 | PWA | **vite-plugin-pwa** (Workbox service worker) |
 | Hosting | **GitHub Pages** via GitHub Actions |

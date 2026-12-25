@@ -19,7 +19,7 @@ Repository: `foobits/crew-timing`. Pages source: **GitHub Actions** (not `gh-pag
 1. Branch from `main` (e.g. `favicon/luc-oar`, `fix/input-validation`).
 2. Commit on the feature branch.
 3. Push and open a PR using the [pull request template](../.github/pull_request_template.md).
-4. Wait for the **Deploy to GitHub Pages** workflow to pass on the PR branch if CI runs there, or confirm checks are green before merge (see [Testing](testing.md)).
+4. Wait for the **CI** workflow to pass on the PR branch, including **20/20 E2E** (see [Testing](testing.md)).
 5. **Merge the PR into `main`** — deploy runs automatically on merge.
 
 ### Do not
@@ -35,6 +35,26 @@ Contributors and automation should default to **feature branch → PR → merge*
 
 ## CI workflow
 
+Pull requests run [`.github/workflows/ci.yml`](../.github/workflows/ci.yml). That workflow does **not** deploy.
+
+**Triggers:**
+
+- Pull request
+- Manual `workflow_dispatch`
+
+**Concurrency:** `group: ci-${{ github.workflow }}-${{ github.ref }}` with `cancel-in-progress: true`.
+
+### Test job
+
+1. Node.js 22 (`actions/setup-node`)
+2. `npm ci`
+3. Install Playwright browsers (Chromium + WebKit)
+4. `npm run test:coverage`
+5. `npm run test:e2e`
+6. `npm run build`
+
+## Deploy workflow
+
 File: [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml)
 
 **Triggers:**
@@ -48,11 +68,11 @@ File: [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml)
 
 1. Node.js 22 (`actions/setup-node`)
 2. `npm ci`
-2. Install Playwright browsers (Chromium + WebKit)
-3. `npm run test:coverage`
-4. `npm run test:e2e`
-5. `npm run build` with `APP_BUILD_NUMBER: ${{ github.run_number }}`
-6. Upload `dist/` as Pages artifact
+3. Install Playwright browsers (Chromium + WebKit)
+4. `npm run test:coverage`
+5. `npm run test:e2e`
+6. `npm run build` with `APP_BUILD_NUMBER: ${{ github.run_number }}`
+7. Upload `dist/` as Pages artifact
 
 ### Deploy job
 
