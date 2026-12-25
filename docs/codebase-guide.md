@@ -17,7 +17,7 @@ crew-timing/
 ├── index.html
 ├── vite.config.ts        Build, test, coverage config
 ├── playwright.config.ts
-└── .github/workflows/    CI deploy
+└── .github/workflows/    PR CI and Pages deploy
 ```
 
 ## `src/lib/` — domain

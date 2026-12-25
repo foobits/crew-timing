@@ -11,7 +11,13 @@ npm install
 npm run dev
 ```
 
-Open the local URL on your phone (same Wi‑Fi) or use the live site above.
+`npm run dev` serves on localhost only. To open the app on a phone on the same Wi‑Fi, use the LAN server and the Network URL Vite prints:
+
+```bash
+npm run dev:lan
+```
+
+Use that only on a trusted network. Or skip local serving and use the live site above.
 
 ## Race-day workflow
 
@@ -113,10 +119,11 @@ Rendering is scoped (`render-scope.ts`) so most interactions patch only the affe
 
 ## Development
 
-Requires **Node.js 22.12+** (matches Vite 7 and CI).
+Requires **Node.js 22.12+** (matches Vite 8 and CI).
 
 ```bash
-npm run dev            # local dev server
+npm run dev            # local dev server (localhost only)
+npm run dev:lan        # LAN dev server for phone testing on the same Wi‑Fi
 npm run build          # production build → dist/
 npm run preview        # preview production build
 npm run test           # unit tests (Vitest)
@@ -137,7 +144,7 @@ npm run test:watch     # Vitest watch mode
 | `src/ui/` | Event binding, render helpers, partial DOM patches, components, focus/toast |
 | `e2e/` | Desktop + mobile race flows, fixture regression, copy styling, gap sign toggle, copied-lane checklist |
 
-**224 unit tests.** Coverage thresholds (via `vite.config.ts`) apply to `src/lib/`, `src/app/`, and `src/ui/` — currently ~93% statements / ~97% lines. `bind-events.ts` has dedicated unit tests via `src/test/bind-app.ts`; E2E exercises the full wired app.
+**264 unit tests.** Coverage thresholds (via `vite.config.ts`) apply to `src/lib/`, `src/app/`, and `src/ui/` — currently ~95% statements / ~98% lines. `bind-events.ts` has dedicated unit tests via `src/test/bind-app.ts`; E2E exercises the full wired app.
 
 **Local E2E note:** Mobile Safari tests may skip on macOS 26+ when Playwright WebKit cannot reach the preview server. **CI on Ubuntu is the source of truth** for mobile E2E (see PR template). Desktop + fixture regression run locally via `npm run test:e2e`.
 
@@ -145,7 +152,7 @@ A **build label** (`v1.0.42 · YYYY-MM-DD`) appears at the bottom of the app aft
 
 ## Deploy
 
-Pushes to `main` run [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml): tests, build, and GitHub Pages deploy. Enable **Settings → Pages → Source: GitHub Actions** on a fork.
+Pull requests run [`.github/workflows/ci.yml`](.github/workflows/ci.yml): coverage, E2E, and build. Pushes to `main` run [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml): the same checks, then GitHub Pages deploy. Enable **Settings → Pages → Source: GitHub Actions** on a fork.
 
 ## CrewTimer verification (before first regatta)
 
