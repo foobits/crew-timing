@@ -10,9 +10,9 @@ Repository: `foobits/crew-timing`. Pages source: **GitHub Actions** (not `gh-pag
 
 ## Branch and merge workflow
 
-**Do not push routine changes directly to `main`.** Every production change must go through a pull request, even when `main` is not branch-protected.
+**Do not push routine changes directly to `main`.** Every production change must go through a pull request. `main` requires the **CI** check named `test` before merge.
 
-`main` is the release branch: merging (or pushing) to `main` triggers the **Deploy to GitHub Pages** workflow and updates the live site at the URL above. There is no staging environment, so a direct push skips review and ships immediately.
+`main` is the release branch: merging to `main` triggers the **Deploy to GitHub Pages** workflow and updates the live site at the URL above. There is no staging environment.
 
 ### Required flow
 
@@ -79,6 +79,10 @@ File: [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml)
 - `actions/deploy-pages@v5` → production GitHub Pages environment.
 
 **A failed test blocks deploy.** There is no separate staging environment.
+
+## Dependabot auto-merge
+
+[`.github/workflows/dependabot-auto-merge.yml`](../.github/workflows/dependabot-auto-merge.yml) enables auto-merge on Dependabot pull requests whose highest semver change is minor or patch. Major updates stay open for manual review. Auto-merge waits for the required **CI** check on `main`.
 
 ## Build version label
 
