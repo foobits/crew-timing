@@ -4,7 +4,7 @@
 
 | Layer | Choice |
 |-------|--------|
-| Language | **TypeScript** (~7.0), `"module": ESNext`, strict typing |
+| Language | **TypeScript** (~7.1), `"module": ESNext`, strict typing |
 | Runtime | **Node.js 22.12+** (CI and `package.json` `engines`; matches Vite 8) |
 | Build | **Vite** 8 |
 | UI | **Vanilla DOM** — no React/Vue/Svelte |
@@ -44,6 +44,8 @@ There are **no production npm dependencies**. The shipped app is static HTML/CSS
 | `vitest` + `@vitest/coverage-v8` | Unit tests and coverage gates |
 | `@playwright/test` | E2E against preview server |
 | `happy-dom` | DOM environment for unit tests |
+
+`package.json` also overrides `workbox-build`'s `glob` to `^14.0.2`. `vite-plugin-pwa@2.0.0` still depends on `workbox-build@7.4.1`, which asks for `glob@^11`. `glob@14` brings patched `minimatch@11` and keeps Workbox's build-time file matching compatible. Remove the override after Workbox publishes a release that depends on a patched `glob`.
 
 ## Build pipeline (local)
 
