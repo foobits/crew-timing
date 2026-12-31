@@ -45,7 +45,7 @@ There are **no production npm dependencies**. The shipped app is static HTML/CSS
 | `@playwright/test` | E2E against preview server |
 | `happy-dom` | DOM environment for unit tests |
 
-`package.json` also overrides `workbox-build`'s `glob` to `^14.0.2`. `vite-plugin-pwa@2.0.0` still depends on `workbox-build@7.4.1`, which asks for `glob@^11`. `glob@14` brings patched `minimatch@11` and keeps Workbox's build-time file matching compatible. Remove the override after Workbox publishes a release that depends on a patched `glob`.
+`package.json` also overrides `workbox-build`'s `glob` to `^15.0.14`. `vite-plugin-pwa@2.0.0` still depends on `workbox-build@7.4.1`, which asks for `glob@^11`. `glob@15.0.14` is the first release that clears the current glob advisories, and it still uses `minimatch@11`. Remove the override after Workbox publishes a release that depends on a patched `glob`.
 
 ## Build pipeline (local)
 
