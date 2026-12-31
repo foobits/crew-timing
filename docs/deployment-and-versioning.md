@@ -47,7 +47,7 @@ Pull requests run [`.github/workflows/ci.yml`](../.github/workflows/ci.yml). Tha
 
 ### Test job
 
-1. Node.js 22 (`actions/setup-node`)
+1. Node.js 22.12 (`actions/setup-node`)
 2. `npm ci`
 3. Install Playwright browsers (Chromium + WebKit)
 4. `npm run test:coverage`
@@ -76,7 +76,7 @@ File: [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml)
 
 ### Build job
 
-1. Node.js 22 (`actions/setup-node`)
+1. Node.js 22.12 (`actions/setup-node`)
 2. `npm ci`
 3. Install Playwright browsers (Chromium + WebKit)
 4. `npm run test:coverage`
