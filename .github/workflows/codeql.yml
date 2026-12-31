@@ -1,10 +1,12 @@
 name: CodeQL
 
 on:
+  push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
   schedule:
-    # Weekly default-branch scan. This repo does not run extra CI on push to main.
+    # Weekly default-branch scan, in addition to analysis on push to main.
     - cron: "27 8 * * 1"
 
 permissions:
