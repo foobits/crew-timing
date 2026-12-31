@@ -181,3 +181,11 @@ Test in a **non-scoring event** before relying on this app:
 - Midnight rollover is handled internally but not emphasized in the UI.
 
 This app is an arithmetic and data-entry aid. It does not replace the official timing record.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
+
+## Security
+
+Report vulnerabilities privately. See [SECURITY.md](SECURITY.md).
