@@ -8,7 +8,7 @@
 | E2E | Playwright | `e2e/*.spec.ts` | 16 |
 | Fixture contract | Playwright | `e2e/fixture.spec.ts` | 1 scenario |
 
-Pull request CI and the `main` deploy workflow both run **`npm run test:coverage`**, then **`npm run test:e2e`**, then **`npm run build`**.
+Pull request CI and the `main` deploy workflow both run **`npm run test:coverage`**, then **`npm run test:e2e`**, then **`npm run build`**. Pull requests and pushes to `main` also run CodeQL (`Analyze (javascript-typescript)`). GitHub secret scanning and push protection are enabled on this repository.
 
 ## Unit tests
 
@@ -124,5 +124,5 @@ Any change to `computeRace` or formatting should update this file and re-run `np
 
 ## Related docs
 
-- [Deployment & versioning](deployment-and-versioning.md) — CI pipeline
+- [Deployment & versioning](deployment-and-versioning.md) — CI pipeline, CodeQL, and Pages deploy
 - [Copied lane feedback](copied-lane-feedback.md) — checklist test scenarios

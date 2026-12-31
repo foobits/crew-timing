@@ -11,8 +11,8 @@ Detailed docs for contributors and maintainers. The root [README](../README.md) 
 | [Architecture](architecture.md) | Layers, state, rendering, events, persistence |
 | [Codebase guide](codebase-guide.md) | Directory layout, modules, extension points |
 | [Domain & computation](domain-and-computation.md) | Race model, parsing, timestamp math |
-| [Testing](testing.md) | Unit tests, E2E, fixtures, coverage, CI |
-| [Deployment & versioning](deployment-and-versioning.md) | GitHub Pages, branch/PR workflow, CI pipeline, build labels |
+| [Testing](testing.md) | Unit tests, E2E, fixtures, coverage, CI, CodeQL |
+| [Deployment & versioning](deployment-and-versioning.md) | GitHub Pages, branch/PR workflow, CI, CodeQL, secret scanning, build labels |
 | [Copied lane feedback](copied-lane-feedback.md) | Results copy checklist UX spec |
 
 ## Recommended reading order
@@ -22,7 +22,7 @@ Detailed docs for contributors and maintainers. The root [README](../README.md) 
 3. **Codebase guide** — where to change things safely.
 4. **Domain & computation** — if you touch parsing or results math.
 5. **Testing** — before opening a PR.
-6. **Deployment & versioning** — branch from `main`, merge via PR; never push routine work directly to `main`.
+6. **Deployment & versioning** — branch from `main`, merge via PR. `main` requires a pull request and the `test` check; force pushes and deletions are blocked.
 
 ## Conventions
 

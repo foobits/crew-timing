@@ -17,7 +17,7 @@ crew-timing/
 ├── index.html
 ├── vite.config.ts        Build, test, coverage config
 ├── playwright.config.ts
-└── .github/workflows/    PR CI, Pages deploy, Dependabot auto-merge
+└── .github/workflows/    PR CI, CodeQL, Pages deploy, Dependabot auto-merge
 ```
 
 ## `src/lib/` — domain
