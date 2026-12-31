@@ -12,6 +12,7 @@
 | E2E | **Playwright** (Desktop Chrome + iPhone 13 WebKit) |
 | PWA | **vite-plugin-pwa** (Workbox service worker) |
 | Hosting | **GitHub Pages** via GitHub Actions |
+| Scans | **CodeQL**, GitHub secret scanning, and push protection |
 | Package manager | **npm** (`package-lock.json` committed) |
 
 ## Why TypeScript
@@ -61,7 +62,7 @@ npm run build   # tsc && vite build
 
 - **Primary:** Mobile Safari (iOS PWA).
 - **Secondary:** Desktop Chrome for regatta HQ or testing.
-- E2C WebKit on Ubuntu CI is the **source of truth** for mobile behavior.
+- E2E WebKit on Ubuntu CI is the **source of truth** for mobile behavior.
 
 ## Conventions
 

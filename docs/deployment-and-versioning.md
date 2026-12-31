@@ -10,28 +10,29 @@ Repository: `foobits/crew-timing`. Pages source: **GitHub Actions** (not `gh-pag
 
 ## Branch and merge workflow
 
-**Do not push routine changes directly to `main`.** Every production change must go through a pull request. `main` requires the **CI** check named `test` before merge.
+**Do not push routine changes directly to `main`.** Every production change must go through a pull request. The `main` ruleset requires a pull request and the **CI** check named `test` before merge. Force pushes and deletions of `main` are blocked.
 
-`main` is the release branch: a human merge or other push to `main` triggers the **Deploy to GitHub Pages** workflow and updates the live site at the URL above. There is no staging environment. Dependabot auto-merge uses `GITHUB_TOKEN`, which does not start that push deploy; after the pull request is actually merged, the auto-merge workflow dispatches deploy instead (see [Dependabot auto-merge](#dependabot-auto-merge)).
+`main` is the release branch: merging a pull request into `main` triggers the **Deploy to GitHub Pages** workflow and updates the live site at the URL above. There is no staging environment. Dependabot auto-merge uses `GITHUB_TOKEN`, which does not start that push deploy; after the pull request is actually merged, the auto-merge workflow dispatches deploy instead (see [Dependabot auto-merge](#dependabot-auto-merge)).
 
 ### Required flow
 
 1. Branch from `main` (e.g. `favicon/luc-oar`, `fix/input-validation`).
 2. Commit on the feature branch.
 3. Push and open a PR using the [pull request template](../.github/pull_request_template.md).
-4. Wait for the **CI** workflow to pass on the PR branch, including **20/20 E2E** (see [Testing](testing.md)).
+4. Wait for the **CI** workflow to pass on the PR branch, including **20/20 E2E** (see [Testing](testing.md)). CodeQL also runs on the pull request.
 5. **Merge the PR into `main`** — deploy runs automatically on merge. For a Dependabot auto-merge, deploy starts from `workflow_dispatch` after the merge lands.
 
 ### Do not
 
 - Commit and push directly to `main` for feature work, fixes, or assets (including favicons and config).
+- Force-push or delete `main`.
 - Merge without a green CI run when tests apply to the change.
 
 ### Exceptions
 
-Direct commits to `main` are only for emergencies agreed out of band (e.g. revert of a broken deploy). Prefer revert PRs when possible.
+The `main` ruleset requires a pull request, so a direct commit to `main` is blocked. For a broken deploy, open a revert pull request.
 
-Contributors and automation should default to **feature branch → PR → merge**, not **commit → push `main` → deploy**.
+Contributors and automation should use **feature branch → PR → merge**.
 
 ## CI workflow
 
@@ -53,13 +54,21 @@ Pull requests run [`.github/workflows/ci.yml`](../.github/workflows/ci.yml). Tha
 5. `npm run test:e2e`
 6. `npm run build`
 
+## CodeQL
+
+Pull requests, pushes to `main`, a weekly schedule, and manual `workflow_dispatch` run [`.github/workflows/codeql.yml`](../.github/workflows/codeql.yml). The check name is `Analyze (javascript-typescript)`. CodeQL does **not** deploy.
+
+## Secret scanning
+
+GitHub **secret scanning** and **push protection** are enabled. Push protection blocks pushes that contain recognized secrets.
+
 ## Deploy workflow
 
 File: [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml)
 
 **Triggers:**
 
-- Push to `main` (human merges and other pushes)
+- Push to `main` (after a pull request merge)
 - Manual `workflow_dispatch`
 - `workflow_dispatch` from [Dependabot auto-merge](#dependabot-auto-merge) after a `GITHUB_TOKEN` merge to `main`
 
@@ -83,7 +92,7 @@ File: [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml)
 
 ## Dependabot auto-merge
 
-[`.github/workflows/dependabot-auto-merge.yml`](../.github/workflows/dependabot-auto-merge.yml) enables auto-merge on Dependabot pull requests whose highest semver change is minor or patch. Major updates stay open for manual review. Auto-merge waits for the required **CI** check on `main`.
+[`.github/workflows/dependabot-auto-merge.yml`](../.github/workflows/dependabot-auto-merge.yml) enables auto-merge on Dependabot pull requests whose highest semver change is minor or patch. Major updates stay open for manual review. Auto-merge waits for the required **CI** check `test` on `main`.
 
 Enabling auto-merge does not deploy. GitHub does not start the `on.push` deploy when the merge is made with `GITHUB_TOKEN`, and it also does not start a new workflow from the resulting `pull_request` `closed` event. After auto-merge is enabled, the same workflow run waits until that Dependabot pull request is merged to `main`. If `github-actions[bot]` completed the merge, the wait job dispatches [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) with `workflow_dispatch` so Pages still publishes. If a person merges the Dependabot pull request, the push trigger starts deploy and the wait job skips the dispatch. Only the dispatch job has `actions: write`.
 
@@ -129,5 +138,5 @@ Verify at `gh run list --branch main`.
 
 ## Related docs
 
-- [Testing](testing.md) — what CI runs before build
+- [Testing](testing.md) — what CI and CodeQL run before merge
 - [Tech stack](tech-stack.md) — Vite build details
