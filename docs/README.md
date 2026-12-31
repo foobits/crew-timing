@@ -22,7 +22,7 @@ Detailed docs for contributors and maintainers. The root [README](../README.md) 
 3. **Codebase guide** — where to change things safely.
 4. **Domain & computation** — if you touch parsing or results math.
 5. **Testing** — before opening a PR.
-6. **Deployment & versioning** — branch from `main`, merge via PR. `main` requires a pull request and the `test` check; force pushes and deletions are blocked.
+6. **Deployment & versioning** — branch from `main`, merge via PR. The `main` ruleset requires a pull request and both `test` and `Analyze (javascript-typescript)`; force pushes and deletions are blocked.
 
 ## Conventions
 
