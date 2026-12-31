@@ -152,7 +152,7 @@ A **build label** (`v1.0.42 · YYYY-MM-DD`) appears at the bottom of the app aft
 
 ## Deploy
 
-Pull requests run [`.github/workflows/ci.yml`](.github/workflows/ci.yml): coverage, E2E, and build. Pushes to `main` run [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml): the same checks, then GitHub Pages deploy. Enable **Settings → Pages → Source: GitHub Actions** on a fork.
+Pull requests run [`.github/workflows/ci.yml`](.github/workflows/ci.yml): coverage, E2E, and build. Pushes to `main` run [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml): the same checks, then GitHub Pages deploy. Non-major Dependabot pull requests auto-merge with `GITHUB_TOKEN`, which does not start that push deploy; after the pull request merges, [`.github/workflows/dependabot-auto-merge.yml`](.github/workflows/dependabot-auto-merge.yml) dispatches `deploy.yml` so Pages still publishes. A human merge of a Dependabot pull request uses the push trigger and does not dispatch a second deploy. Enable **Settings → Pages → Source: GitHub Actions** on a fork.
 
 ## CrewTimer verification (before first regatta)
 
