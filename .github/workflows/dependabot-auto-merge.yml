@@ -6,10 +6,16 @@ permissions:
   contents: write
   pull-requests: write
 
+concurrency:
+  group: dependabot-auto-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   dependabot:
     runs-on: ubuntu-latest
     if: github.event.pull_request.user.login == 'dependabot[bot]'
+    outputs:
+      auto-merge-enabled: ${{ steps.enable-auto-merge.outputs.enabled }}
     steps:
       - name: Fetch Dependabot metadata
         id: metadata
@@ -18,8 +24,103 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Enable auto-merge for non-major updates
+        id: enable-auto-merge
         if: steps.metadata.outputs.update-type != 'version-update:semver-major'
-        run: gh pr merge --auto --merge "$PR_URL"
+        run: |
+          gh pr merge --auto --merge "$PR_URL"
+          echo "enabled=true" >> "$GITHUB_OUTPUT"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # A merge made with GITHUB_TOKEN does not start on.push or pull_request closed
+  # workflows. Wait in this run until the PR is actually merged, then dispatch
+  # deploy.yml. Do not dispatch when auto-merge is only enabled.
+  dispatch-deploy:
+    runs-on: ubuntu-latest
+    needs: dependabot
+    if: needs.dependabot.outputs.auto-merge-enabled == 'true'
+    timeout-minutes: 350
+    permissions:
+      actions: write
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Wait until the pull request is merged to main
+        id: wait-for-merge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+
+          dispatch=false
+          deadline=$((SECONDS + 5 * 3600))
+          done_waiting=false
+
+          decide_from_pr() {
+            local pr_json="$1"
+            local state merged_at merged_by base_ref
+            state="$(jq -r '.state' <<<"$pr_json")"
+            merged_at="$(jq -r '.mergedAt // empty' <<<"$pr_json")"
+            merged_by="$(jq -r '.mergedBy.login // empty' <<<"$pr_json")"
+            base_ref="$(jq -r '.baseRefName // empty' <<<"$pr_json")"
+
+            if [[ -n "$merged_at" || "$state" == "MERGED" ]]; then
+              if [[ -z "$merged_by" ]]; then
+                echo "PR #${PR_NUMBER} is merged; waiting for mergedBy."
+                return 1
+              fi
+
+              if [[ "$base_ref" != "main" ]]; then
+                echo "PR #${PR_NUMBER} merged into ${base_ref}; skip deploy dispatch."
+                return 0
+              fi
+
+              # Human merges start Deploy to GitHub Pages through on.push.
+              # github-actions[bot] merges used GITHUB_TOKEN, so that push run does not start.
+              if [[ "$merged_by" == "github-actions[bot]" || "$merged_by" == "app/github-actions" ]]; then
+                echo "PR #${PR_NUMBER} merged to main by ${merged_by}; dispatch deploy."
+                dispatch=true
+              else
+                echo "PR #${PR_NUMBER} merged to main by ${merged_by}; push-triggered deploy should run."
+              fi
+              return 0
+            fi
+
+            if [[ "$state" == "CLOSED" ]]; then
+              echo "PR #${PR_NUMBER} closed without merge; skip deploy dispatch."
+              return 0
+            fi
+
+            echo "PR #${PR_NUMBER} is ${state}; waiting for merge."
+            return 1
+          }
+
+          while [[ "$done_waiting" != "true" ]]; do
+            if ! pr_json="$(gh pr view "$PR_NUMBER" --json state,mergedAt,mergedBy,baseRefName)"; then
+              echo "Could not read PR #${PR_NUMBER}; retrying."
+            elif decide_from_pr "$pr_json"; then
+              done_waiting=true
+              continue
+            fi
+
+            if (( SECONDS >= deadline )); then
+              if pr_json="$(gh pr view "$PR_NUMBER" --json state,mergedAt,mergedBy,baseRefName)" && decide_from_pr "$pr_json"; then
+                done_waiting=true
+                continue
+              fi
+              echo "Timed out waiting for PR #${PR_NUMBER} to merge."
+              exit 1
+            fi
+
+            sleep 20
+          done
+
+          echo "dispatch=${dispatch}" >> "$GITHUB_OUTPUT"
+
+      - name: Dispatch Pages deploy
+        if: steps.wait-for-merge.outputs.dispatch == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run deploy.yml --ref main
